@@ -1,6 +1,9 @@
 import express from "express";
 import dotenv from "dotenv";
 import {Pool} from "pg"
+import pool from "./db/db.js";
+import employeeRoutes from "./routes/employee.routes.js"
+
 
 dotenv.config();
 
@@ -12,23 +15,24 @@ app.get("/",(req,res)=>{
     res.send("Employee Management API")
 })
 
-const pool=new Pool({
-    user:process.env.DB_USER || "postgres",
-    host:process.env.DB_HOST || "localhost",
-    database:process.env.DB_NAME || "company_db",
-    password:process.env.DB_PASSWORD ,
-    port:process.env.DB_PORT || 5432,
-})
-pool.connect((err,client,release)=>{
-    if(err){
-        console.log("error to connecting to database");
+// const pool=new Pool({
+//     user:process.env.DB_USER || "postgres",
+//     host:process.env.DB_HOST || "localhost",
+//     database:process.env.DB_NAME || "company_db",
+//     password:process.env.DB_PASSWORD ,
+//     port:process.env.DB_PORT || 5432,
+// })
+// pool.connect((err,client,release)=>{
+//     if(err){
+//         console.log("error to connecting to database");
         
-    }
-    else{
-        console.log("connected to database successfully")
-        release()
-    }
-})
+//     }
+//     else{
+//         console.log("connected to database successfully")
+//         release()
+//     }
+// })
+app.use("/api/employees",employeeRoutes)
 app.get("/api/employee",async(req,res)=>{
     try {
         const result=await pool.query("SELECT * FROM employees ORDER BY emp_id ASC");
